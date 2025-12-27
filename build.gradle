@@ -1,0 +1,46 @@
+// Подключаем плагины: для Java, для создания запускаемого приложения
+// и 'shadow' для сборки "fat JAR" со всеми зависимостями внутри.
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.github.johnrengelman.shadow' version '8.1.1' // ВОТ ОН, НЕОБХОДИМЫЙ ПЛАГИН
+}
+
+// Базовая информация о проекте
+group = 'ru.streetkatya'
+version = '1.0.0'
+
+// Указываем, где искать зависимости (библиотеки)
+repositories {
+    mavenCentral()
+}
+
+// Здесь перечислены все нужные библиотеки
+dependencies {
+    // Библиотека ASM для работы с байт-кодом
+    implementation 'org.ow2.asm:asm:9.6'
+
+    // Модуль ASM Commons, который содержит полезные утилиты, включая ClassRemapper
+    implementation 'org.ow2.asm:asm-commons:9.6'
+    implementation 'org.ow2.asm:asm-tree:9.6'
+}
+
+// Явно указываем кодировку UTF-8 для всех задач компиляции Java.
+// Это решает проблему с "unmappable character" на Windows.
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ["-XDstringConcat=inline"]
+}
+
+// Настройки для плагина application, чтобы можно было запускать код
+application {
+    // Указываем главный класс, в котором находится метод main()
+    mainClass = 'ru.streetkatya.ProjectObfuscator'
+}
+
+// Настройки для плагина shadow, чтобы он правильно создавал итоговый JAR-файл
+shadowJar {
+    archiveBaseName = 'project-obfuscator' // Имя итогового файла
+    archiveClassifier = 'all' // Добавляет '-all' к имени (например, project-obfuscator-all-1.0.0.jar)
+    archiveVersion = project.version
+}
